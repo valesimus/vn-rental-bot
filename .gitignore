@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+*.env
+*.db
+*.session
+data/
+*_profile/
+config.yaml
+config.json
+llm_keys.env

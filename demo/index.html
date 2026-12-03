@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nha Trang · studios (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- все шрифты — с кириллицей -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Great+Vibes&family=Cormorant:ital,wght@1,600;1,700&family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap&subset=cyrillic">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --cream:#f6efe2; --ink:#241030; --plum:#3b1d4a; --lime:#d5f25a; --terra:#e2562c; --lilac:#cbb8ff; --sage:#a6cdb0; --blush:#ffc9b8;
+  --muted:#5b4a63;
+  --disp:"Dela Gothic One","Onest",sans-serif; --cal:"Great Vibes",cursive; --ital:"Cormorant",Georgia,serif;
+  --body:"Onest",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:17px/1.55 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* зерно поверх всего — как на печатном постере */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.09;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto}
+.lab{font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ===== обложка ===== */
+.cover{position:relative;background:var(--plum);color:var(--cream);overflow:hidden;border-radius:0 0 44px 44px}
+.cover .inner{position:relative;z-index:2;padding-block:22px 110px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--lilac)}
+.title{position:relative;margin:56px 0 0}
+.title .cal{display:block;font-family:var(--cal);font-weight:400;font-size:clamp(64px,11vw,170px);line-height:.7;color:var(--lime);transform:rotate(-5deg);margin:0 0 -.12em .04em;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.title .blk{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(52px,10.5vw,168px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase}
+.title .blk .it{font-family:var(--ital);font-style:italic;font-weight:700;text-transform:none;color:var(--blush);letter-spacing:0}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-top:34px}
+.sub p{margin:0;max-width:34ch;font-size:clamp(18px,1.8vw,22px);line-height:1.45;color:#f3e9ff}
+.sub p b{color:var(--lime);font-weight:800}
+.seal{width:140px;aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;text-align:center;transform:rotate(10deg);box-shadow:0 0 0 8px var(--plum),0 0 0 10px var(--lime)}
+.seal b{display:block;font-family:var(--disp);font-weight:400;font-size:40px;line-height:.9}
+.seal span{font-family:var(--cal);font-size:26px;line-height:1}
+/* фигуры обложки */
+.blob{position:absolute;z-index:1;pointer-events:none}
+.b1{width:46vw;max-width:620px;aspect-ratio:1;right:-12vw;top:-18vw;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--terra),#b53a1a 70%)}
+.b2{width:22vw;max-width:280px;aspect-ratio:1;right:24vw;bottom:-9vw;border-radius:40% 60% 55% 45%/50% 40% 60% 50%;background:var(--sage)}
+.b3{width:120px;height:120px;left:46%;top:90px;background:var(--lilac);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@media (max-width:640px){.sub{grid-template-columns:1fr}.seal{width:116px;justify-self:end;margin-top:-6px}.b3{display:none}}
+
+/* бегущая строка */
+.run{overflow:hidden;white-space:nowrap;padding-block:14px;margin-top:-1px}
+.run span{display:inline-block;animation:run 46s linear infinite;font-family:var(--disp);font-size:26px;text-transform:uppercase;color:var(--plum)}
+.run i{font-family:var(--cal);font-style:normal;font-size:36px;text-transform:none;color:var(--terra);margin:0 .4em;vertical-align:-.12em}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.run span{animation:none}}
+
+/* ===== бенто: фильтры ===== */
+.bento{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin:8px 0 22px}
+.tile{border-radius:28px;padding:18px 20px;border:2px solid var(--ink);min-width:0}
+.t1{background:var(--lime)}.t2{background:var(--lilac)}.t3{background:var(--blush)}
+.tile h3{margin:0 0 10px;font-family:var(--ital);font-style:italic;font-weight:700;font-size:28px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 15px var(--body);border:2px solid var(--ink);background:var(--cream);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--cream)}
+.chip:focus-visible,.go:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.price-io{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.price-io label{display:flex;align-items:center;gap:6px;font-weight:700}
+.price-io input{width:76px;font:800 20px var(--body);color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;text-align:center}
+.dual{position:relative;height:30px;margin-top:12px}
+.dual input{position:absolute;inset:0;width:100%;pointer-events:none;-webkit-appearance:none;appearance:none;background:none;margin:0}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);border:3px solid var(--cream);box-shadow:0 0 0 2px var(--ink);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--cream);cursor:pointer}
+.dual .track{position:absolute;left:0;right:0;top:13px;height:4px;background:rgba(36,16,48,.25);border-radius:4px}
+.dual .fill{position:absolute;top:13px;height:4px;background:var(--ink);border-radius:4px}
+@media (max-width:900px){.bento{grid-template-columns:1fr}}
+
+/* ===== список + карта ===== */
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:44px}
+.count{display:flex;align-items:baseline;gap:12px;margin:0 0 16px}
+.count b{font-family:var(--disp);font-weight:400;font-size:44px;line-height:1}
+.count span{font-family:var(--cal);font-size:34px;color:var(--terra)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+@media (max-width:700px){.list{grid-template-columns:1fr}}
+.side{position:sticky;top:16px}
+#map{height:calc(100vh - 32px);min-height:440px;border-radius:200px 200px 28px 28px;border:2px solid var(--ink);overflow:hidden;background:#e9e2d4}
+.maplab{position:absolute;z-index:500;left:50%;top:22px;transform:translateX(-50%);background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:4px 16px;font-family:var(--cal);font-size:30px;line-height:1.1;white-space:nowrap}
+@media (max-width:980px){.main{grid-template-columns:1fr}.side{position:relative;top:0;order:-1}#map{height:360px;min-height:0;border-radius:150px 150px 24px 24px}}
+
+/* карточка-билет */
+.card{position:relative;background:#fffaf1;border:2px solid var(--ink);border-radius:30px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease;min-width:0}
+.card:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:10px 12px 0 var(--ink)}
+.card.hl{box-shadow:0 0 0 6px var(--terra)}
+.pic{position:relative;aspect-ratio:5/4;overflow:hidden;margin:10px 10px 0;border-radius:22px;border:2px solid var(--ink)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.card:hover .pic img{transform:scale(1.06)}
+.zone{position:absolute;left:12px;top:12px;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 10px}
+.zone.n{background:var(--lilac)}.zone.c{background:var(--lime)}.zone.w{background:var(--sage)}.zone.s{background:var(--blush)}
+.stamp{position:absolute;right:12px;bottom:12px;background:var(--terra);color:#fff;border-radius:50%;width:92px;aspect-ratio:1;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);border:2px solid var(--ink)}
+.stamp b{display:block;font-family:var(--disp);font-weight:400;font-size:27px;line-height:.9}
+.stamp small{font:700 11px var(--mono);letter-spacing:.04em}
+/* перфорация билета */
+.perf{position:relative;height:0;border-top:2px dashed var(--ink);margin:16px 0 0}
+.perf::before,.perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+.perf::before{left:-14px}.perf::after{right:-14px}
+.info{padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.kind{margin:0;font-family:var(--ital);font-style:italic;font-weight:700;font-size:30px;line-height:1}
+.kind .cal{font-family:var(--cal);font-style:normal;font-weight:400;font-size:36px;color:var(--terra);margin-left:.15em}
+.where{font-weight:800;font-size:16px;color:var(--plum)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{font-size:14.5px;font-weight:600;background:var(--cream);border:1.5px solid rgba(36,16,48,.35);border-radius:10px;padding:3px 9px}
+details{font-size:15px}
+details summary{cursor:pointer;font-weight:700;color:var(--plum)}
+details p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;color:#3a2b40;line-height:1.5}
+.bot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px}
+.ago{font:600 13px var(--mono);color:var(--muted)}
+.go{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:var(--ink);color:var(--cream);text-decoration:none;font-weight:800;font-size:15px;padding:11px 18px;border-radius:999px;border:2px solid var(--ink);transition:background .2s,color .2s}
+.go:hover{background:var(--lime);color:var(--ink)}
+.empty{grid-column:1/-1;border:2px dashed var(--ink);border-radius:30px;padding:40px 20px;text-align:center;font-size:19px;font-weight:600}
+.empty b{display:block;font-family:var(--cal);font-size:44px;font-weight:400;color:var(--terra)}
+.pin{display:inline-block;font:800 13px var(--body);padding:4px 9px;border:2px solid var(--ink);border-radius:999px;background:var(--lime);color:var(--ink);white-space:nowrap;box-shadow:2px 3px 0 var(--ink)}
+.pin.n{background:var(--lilac)}.pin.w{background:var(--sage)}.pin.s{background:var(--blush)}
+.leaflet-div-icon{background:none;border:0}
+/* ===== плёнка: три фильтра по очереди + зерно, виньетка, засветка ===== */
+.film{position:absolute;inset:0;pointer-events:none;z-index:1}
+.film::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light}
+.film::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse at center,transparent 55%,rgba(20,8,24,.55) 100%)}
+.f0 img{filter:contrast(1.06) saturate(1.12) sepia(.14) brightness(1.04)}
+.f0 .film::before{background:radial-gradient(circle at 100% 0,rgba(255,120,60,.55),transparent 45%)}
+.f1 img{filter:contrast(1.12) saturate(1.04) hue-rotate(-8deg) brightness(.99)}
+.f1 .film::before{background:linear-gradient(180deg,rgba(0,110,130,.35),transparent 55%,rgba(255,80,60,.25))}
+.f2 img{filter:contrast(1.05) saturate(1.2) hue-rotate(6deg) brightness(1.02)}
+.f2 .film::before{background:linear-gradient(160deg,rgba(120,200,120,.28),transparent 60%),radial-gradient(circle at 0 100%,rgba(255,210,120,.45),transparent 40%)}
+.stock{position:absolute;right:14px;top:14px;z-index:2;font:700 11px var(--mono);letter-spacing:.12em;color:#ffb347;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+/* коллаж: главное фото + до 3 «полароидов» */
+.pola{position:absolute;left:12px;bottom:12px;z-index:3;display:flex}
+.pola img{width:74px;height:74px;object-fit:cover;border:5px solid #fffaf1;border-bottom-width:14px;box-shadow:0 6px 14px rgba(0,0,0,.35);margin-right:-22px;border-radius:3px}
+.pola img:nth-child(1){transform:rotate(-8deg)}.pola img:nth-child(2){transform:rotate(5deg) translateY(-6px)}.pola img:nth-child(3){transform:rotate(-3deg)}
+.pola img:hover{transform:scale(1.6) rotate(0);z-index:4;position:relative}
+.dup{font:700 12.5px var(--mono);color:var(--muted)}
+/* коллаж квартир под обложкой */
+.reel{position:relative;z-index:3;display:flex;justify-content:center;gap:0;margin:-70px auto 0;padding-block:0 8px;overflow:hidden}
+.reel figure{position:relative;margin:0 -14px;width:clamp(120px,17vw,230px);background:#fffaf1;padding:8px 8px 34px;border-radius:4px;box-shadow:0 14px 30px rgba(36,16,48,.35);overflow:hidden;flex:none}
+.reel figure:nth-child(odd){transform:rotate(-5deg)}.reel figure:nth-child(even){transform:rotate(4deg) translateY(16px)}
+.reel figure .ph{position:relative;aspect-ratio:1;overflow:hidden}
+.reel img{width:100%;height:100%;object-fit:cover;display:block}
+.reel figcaption{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-family:var(--cal);font-size:24px;line-height:1.2;color:var(--plum);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+@media (max-width:640px){.reel{margin-top:-40px}.reel figure:nth-child(n+4){display:none}}
+footer{border-top:2px solid var(--ink);padding-block:18px 36px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted)}
+footer .cal{font-family:var(--cal);font-size:30px;color:var(--plum)}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="inner wrap pad">
+    <div class="nav lab"><span>Nha Trang · rentals · DEMO, sample data</span><span>updated 03.12 15:28</span></div>
+    <h1 class="title">
+      <span class="cal">Nha Trang</span>
+      <span class="blk">STUDIOS</span>
+    </h1>
+    <div class="sub">
+      <p>Fresh studio and one-bedroom rentals from Facebook groups, Marketplace and rental sites, one clean list. This is a demo with sample data: filter, sort and click the map.</p>
+      <div class="seal"><div><b>12</b><span>listings</span></div></div>
+    </div>
+  </div>
+</header>
+<div class="reel" id="reel" aria-hidden="true"></div>
+<div class="run" aria-hidden="true"><span id="tick"></span></div>
+
+<main class="wrap pad">
+  <section class="bento" aria-label="Filters">
+    <div class="tile t1">
+      <h3>Monthly price, million ₫</h3>
+      <div class="price-io">
+        <label>from <input id="pmin" type="number" inputmode="decimal" step="0.5"></label>
+        <label>to <input id="pmax" type="number" inputmode="decimal" step="0.5"></label>
+      </div>
+      <div class="dual"><div class="track"></div><div class="fill" id="fill"></div>
+        <input id="rmin" type="range" step="0.5" aria-label="Price from"><input id="rmax" type="range" step="0.5" aria-label="Price to"></div>
+    </div>
+    <div class="tile t2">
+      <h3>Area</h3>
+      <div class="chips" id="zone"><button class="chip on" data-v="">whole city</button></div>
+      <h3 style="margin-top:14px">Type</h3>
+      <div class="chips" id="kind"><button class="chip on" data-v="">any</button></div>
+    </div>
+    <div class="tile t3">
+      <h3>Sort</h3>
+      <div class="chips" id="sort"><button class="chip on" data-v="new">newest first</button><button class="chip" data-v="cheap">cheapest first</button><button class="chip" data-v="dear">priciest first</button></div>
+    </div>
+  </section>
+
+  <div class="main">
+    <div>
+      <div class="count"><b id="n">0</b><span id="nw">listings</span></div>
+      <div class="list" id="list"></div>
+    </div>
+    <aside class="side"><div style="position:relative"><span class="maplab">on the map</span><div id="map"></div></div></aside>
+  </div>
+  <footer><span class="cal">with love for the sea</span><span class="lab">Facebook · Marketplace · rental sites. Key details are translated automatically</span></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const DATA = [{"id": "demo0", "u": "#", "p": 5000000, "s": "Marketplace", "z": "Center", "k": "studio", "d": "Phuoc Hoa", "f": ["28 m²", "own washing machine", "balcony", "elevator", "no landlord on site", "deposit 1 month"], "x": "Studio near the beach, 28 sqm, own washer, balcony, elevator. Self check-in. Deposit 1 month.", "t": 1796285407, "i": "img/01511bb5cfb98479.jpg", "g": ["img/765c674af09fe131.jpg"], "la": 12.2395, "ln": 109.199, "dups": 1}, {"id": "demo1", "u": "#", "p": 6000000, "s": "Facebook", "z": "Center", "k": "1 bedroom", "d": "Xuong Huan", "f": ["40 m²", "26th floor", "shared washer", "elevator", "parking", "contract from 6 months", "deposit 1 month"], "x": "One-bedroom on the 26th floor, 40 sqm, parking and elevator. Contract from 6 months.", "t": 1796279287, "i": "img/280c56be09524e82.jpg", "g": [], "la": 12.257, "ln": 109.196, "dups": 1}, {"id": "demo2", "u": "#", "p": 3800000, "s": "Marketplace", "z": "North", "k": "studio", "d": "Vinh Hai", "f": ["25 m²", "fan and AC", "kitchen corner"], "x": "Cozy studio, 25 sqm, AC, small kitchen. Quiet street.", "t": 1796273168, "i": "img/634713fc8f291825.jpg", "g": [], "la": 12.286, "ln": 109.202, "dups": 0}, {"id": "demo3", "u": "#", "p": 6500000, "s": "Facebook", "z": "Center", "k": "studio", "d": "Hung Vuong", "f": ["30 m²", "balcony", "elevator", "wifi included"], "x": "Bright studio on Hung Vuong, balcony, wifi included.", "t": 1796267048, "i": "img/765c674af09fe131.jpg", "g": ["img/c091991a77bf423c.jpg"], "la": 12.244, "ln": 109.195, "dups": 2}, {"id": "demo4", "u": "#", "p": 4800000, "s": "Marketplace", "z": "South", "k": "1 bedroom", "d": "Phuoc Long", "f": ["35 m²", "separate kitchen", "parking"], "x": "Separate bedroom, kitchen, parking. 10 min by bike to the beach.", "t": 1796260927, "i": "img/8fff39c0aaf3b65a.jpg", "g": [], "la": 12.221, "ln": 109.185, "dups": 0}, {"id": "demo5", "u": "#", "p": 4200000, "s": "Facebook", "z": "North", "k": "studio", "d": "Vinh Phuoc", "f": ["26 m²", "AC", "fridge", "washing machine"], "x": "Studio with AC, fridge and washer. Monthly or longer.", "t": 1796254807, "i": "img/a0110bddb60499f1.jpg", "g": [], "la": 12.274, "ln": 109.191, "dups": 0}, {"id": "demo6", "u": "#", "p": 5500000, "s": "Marketplace", "z": "Center", "k": "studio", "d": "Loc Tho", "f": ["27 m²", "balcony", "pet friendly"], "x": "Modern studio, balcony, pets welcome.", "t": 1796248687, "i": "img/c091991a77bf423c.jpg", "g": ["img/d0d4f86ca26b082c.jpg"], "la": 12.246, "ln": 109.198, "dups": 0}, {"id": "demo7", "u": "#", "p": 3900000, "s": "Facebook", "z": "West", "k": "1 bedroom", "d": "Ngoc Hiep", "f": ["38 m²", "quiet", "parking"], "x": "One bedroom in a quiet area, parking for a bike.", "t": 1796242567, "i": "img/c4080f7bdef119dd.jpg", "g": [], "la": 12.265, "ln": 109.168, "dups": 0}, {"id": "demo8", "u": "#", "p": 6800000, "s": "Marketplace", "z": "Center", "k": "1 bedroom", "d": "Van Thanh", "f": ["45 m²", "sea view", "elevator", "gym"], "x": "One bedroom with sea view, building gym and elevator.", "t": 1796236447, "i": "img/cac88b48790a73a6.jpg", "g": [], "la": 12.251, "ln": 109.199, "dups": 1}, {"id": "demo9", "u": "#", "p": 3500000, "s": "Facebook", "z": "South", "k": "studio", "d": "Phuoc Tan", "f": ["24 m²", "fan", "basic kitchen"], "x": "Budget studio, basic kitchen, close to the market.", "t": 1796230327, "i": "img/d0d4f86ca26b082c.jpg", "g": ["img/d7a372544cabc434.jpg"], "la": 12.23, "ln": 109.19, "dups": 0}, {"id": "demo10", "u": "#", "p": 4500000, "s": "Marketplace", "z": "North", "k": "1 bedroom", "d": "Vinh Hoa", "f": ["33 m²", "AC", "balcony"], "x": "One bedroom with balcony, AC, close to a supermarket.", "t": 1796224207, "i": "img/d24a9b4f3d85b364.jpg", "g": [], "la": 12.289, "ln": 109.194, "dups": 0}, {"id": "demo11", "u": "#", "p": 3200000, "s": "Facebook", "z": "West", "k": "studio", "d": "Phuong Sai", "f": ["22 m²", "AC"], "x": "Small studio with AC. Ideal for one person.", "t": 1796218087, "i": "img/d2a1468404bdc665.jpg", "g": [], "la": 12.24, "ln": 109.179, "dups": 0}];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mln = p => (p / 1e6).toLocaleString("en-US", {maximumFractionDigits: 1});
+const word = n => n === 1 ? "listing" : "listings";
+function ago(t){const h=(Date.now()/1000-t)/3600; if(h<1) return "just now"; if(h<24) return Math.round(h)+" h ago"; return Math.round(h/24)+" d ago";}
+
+const STOCK = ["PORTRA 400", "CINESTILL 800T", "SUPERIA 200"];
+$("#reel").innerHTML = DATA.slice(0, 6).map((a, n) => `<figure class="f${n % 3}"><div class="ph"><img src="${esc(a.i)}" alt=""><span class="film"></span></div><figcaption>${esc(a.d || a.z)}</figcaption></figure>`).join("");
+const LO = Math.floor(Math.min(...DATA.map(a => a.p), 1.5e6) / 5e5) * 0.5, HI = 7;
+const st = {zone: "", kind: "", sort: "new", min: LO, max: HI};
+const tk = DATA.slice(0, 12).map(a => `${esc(a.d || a.z)}<i>${mln(a.p)} M</i>`).join(" ✺ ");
+$("#tick").innerHTML = (tk ? tk + " ✺ " : "Nha Trang ✺ studios ✺ ").repeat(2);
+
+const map = L.map("map", {scrollWheelZoom: false}).setView([12.262, 109.192], 13);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";  // без ключа (CARTO теперь просит ключ)
+L.tileLayer(ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16, attribution: "© Esri"}).addTo(map);
+L.tileLayer(ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+function render(){
+  let rows = DATA.filter(a => (!st.zone || a.z === st.zone) && (!st.kind || a.k === st.kind) && a.p >= st.min * 1e6 && a.p <= st.max * 1e6);
+  rows.sort(st.sort === "cheap" ? (a, b) => a.p - b.p : st.sort === "dear" ? (a, b) => b.p - a.p : (a, b) => b.t - a.t);
+  $("#n").textContent = rows.length; $("#nw").textContent = word(rows.length);
+  $("#list").innerHTML = rows.length ? rows.map((a, n) => `
+    <article class="card" id="c-${esc(a.id)}">
+      <a class="pic f${n % 3}" href="${esc(a.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(a.i)}" alt="${esc(a.k)}"><span class="film"></span>
+        <span class="stock">${STOCK[n % 3]}</span>
+        ${a.g && a.g.length ? `<span class="pola">${a.g.map(g => `<img loading="lazy" src="${esc(g)}" alt="">`).join("")}</span>` : ""}
+        <span class="zone ${ZC(a.z)}">${esc(a.z)}</span>
+        <span class="stamp"><span><b>${mln(a.p)}</b><small>M ₫/mo</small></span></span></a>
+      <div class="perf"></div>
+      <div class="info">
+        <h2 class="kind">${esc(a.k.charAt(0).toUpperCase() + a.k.slice(1))}<span class="cal">${esc(a.z)}</span></h2>
+        <div class="where">${esc(a.d || "area to be confirmed")}${a.dups ? ` <span class="dup">· also posted ${a.dups} more time${a.dups === 1 ? "" : "s"} in other groups</span>` : ""}</div>
+        <div class="facts">${a.f.filter(x => x !== a.k).map(x => `<span>${esc(x)}</span>`).join("") || "<span>details in the original post</span>"}</div>
+        <details><summary>Original post text</summary><p>${esc(a.x)}</p></details>
+        <div class="bot"><span class="ago">${ago(a.t)} · ${esc(a.s)}</span><a class="go" href="${esc(a.u)}" target="_blank" rel="noopener">View →</a></div>
+      </div>
+    </article>`).join("") : `<div class="empty"><b>oh…</b>Nothing in this range right now. The bot checks for new posts several times a day.</div>`;
+  layer.clearLayers();
+  rows.filter(a => a.la).forEach(a => {
+    const m = L.marker([a.la, a.ln], {icon: L.divIcon({className: "", html: `<span class="pin ${ZC(a.z)}">${mln(a.p)}</span>`, iconSize: null})}).addTo(layer);
+    m.on("click", () => { const c = document.getElementById("c-" + a.id); if (c) { c.scrollIntoView({behavior: "smooth", block: "center"}); c.classList.add("hl"); setTimeout(() => c.classList.remove("hl"), 1800); } });
+  });
+}
+// районы и типы — из самих объявлений (фильтр задаётся в настройке приложения)
+const ZONES = [...new Set(DATA.map(a => a.z).filter(Boolean))], KINDS = [...new Set(DATA.map(a => a.k).filter(Boolean))];
+const ZC = z => ["c", "n", "w", "s"][Math.max(0, ZONES.indexOf(z)) % 4];
+$("#zone").insertAdjacentHTML("beforeend", ZONES.map(z => `<button class="chip" data-v="${esc(z)}">${esc(z)}</button>`).join(""));
+$("#kind").insertAdjacentHTML("beforeend", KINDS.length > 1 ? KINDS.map(k => `<button class="chip" data-v="${esc(k)}">${esc(k)}</button>`).join("") : "");
+function chips(id, key){ document.querySelectorAll(`#${id} .chip`).forEach(b => b.onclick = () => {
+  document.querySelectorAll(`#${id} .chip`).forEach(x => x.classList.toggle("on", x === b)); st[key] = b.dataset.v; render(); }); }
+chips("zone", "zone"); chips("kind", "kind"); chips("sort", "sort");
+
+// цена «от — до»: два ползунка + два поля, всегда от ≤ до
+const rmin = $("#rmin"), rmax = $("#rmax"), pmin = $("#pmin"), pmax = $("#pmax");
+[rmin, rmax, pmin, pmax].forEach(e => { e.min = LO; e.max = HI; });
+function syncPrice(src){
+  let a = +((src === "f" ? pmin : rmin).value), b = +((src === "f" ? pmax : rmax).value);
+  a = Math.max(LO, Math.min(a || LO, HI)); b = Math.max(LO, Math.min(b || HI, HI));
+  if (a > b) { if (src === "min") a = b; else b = a; }
+  st.min = a; st.max = b; rmin.value = pmin.value = a; rmax.value = pmax.value = b;
+  const w = HI - LO || 1; $("#fill").style.left = (a - LO) / w * 100 + "%"; $("#fill").style.right = (HI - b) / w * 100 + "%";
+  render();
+}
+rmin.oninput = () => syncPrice("min"); rmax.oninput = () => syncPrice("max");
+pmin.onchange = pmax.onchange = () => syncPrice("f");
+rmin.value = LO; rmax.value = HI; syncPrice("min");
+</script>
+</body>
+</html>
